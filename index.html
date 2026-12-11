@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구로구 감기·몸살 수액 가능 병원 리스트</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #2563eb;
+      --naver: #03c75a;
+      --naver-hover: #02b350;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --tip-bg: #fffbeb;
+      --tip-border: #fcd34d;
+      --tip-text: #78350f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 26px 24px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.25);
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: #dbeafe;
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 18px;
+      background-color: var(--accent);
+      border-radius: 3px;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .header h1 {
+        font-size: 1.28rem;
+      }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .thumb-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      padding: 4px;
+    }
+
+    .thumb-blue { background: #dbeafe; color: #1d4ed8; }
+    .thumb-indigo { background: #e0e7ff; color: #3730a3; }
+    .thumb-teal { background: #ccfbf1; color: #0f766e; }
+    .thumb-sky { background: #e0f2fe; color: #0369a1; }
+
+    .thumb-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .thumb-label {
+      font-size: 0.7rem;
+      line-height: 1.15;
+      word-break: keep-all;
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hospital-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .hospital-name:hover {
+      color: var(--naver);
+      text-decoration: underline;
+    }
+
+    .dept-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.88rem;
+    }
+
+    .info-row {
+      display: flex;
+      gap: 6px;
+      color: var(--text-sub);
+    }
+
+    .info-label {
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .feature-box {
+      margin-top: 4px;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0369a1;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 0.85fr;
+      gap: 7px;
+      padding: 12px 16px 16px;
+      background: #fafbfc;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .btn-naver {
+      background: var(--naver);
+      color: #ffffff;
+    }
+
+    .btn-naver:hover {
+      background: var(--naver-hover);
+    }
+
+    .btn-google {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-google:hover {
+      background: #172554;
+    }
+
+    .btn-call {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-call:hover {
+      background: #f1f5f9;
+    }
+
+    /* Footer Tip */
+    .tip-box {
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: var(--tip-text);
+      font-size: 0.88rem;
+    }
+
+    .tip-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>구로구 감기·몸살 수액 가능 병원 리스트</h1>
+      <p>내과·이비인후과 수액 클리닉 안내 (네이버 지도·구글 지도 및 전화 바로가기 지원)</p>
+    </header>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterArea('all', this)">전체 보기 (7)</button>
+      <button class="filter-btn" onclick="filterArea('guro', this)">구로동·신도림 일대 (4)</button>
+      <button class="filter-btn" onclick="filterArea('gaebong', this)">개봉동·고척동 일대 (3)</button>
+    </div>
+
+    <!-- 구로동·신도림 일대 -->
+    <section class="section" data-area="guro">
+      <h2 class="section-title">구로동·신도림 일대</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-blue">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">내과<br>이비인후과</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EA%B5%AC%EB%A1%9C%EC%9A%B0%EB%A6%AC%ED%8A%BC%ED%8A%BC%EC%9D%98%EC%9B%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EC%83%88%EB%A7%90%EB%A1%9C%2018" target="_blank" rel="noopener">구로우리튼튼의원 ↗</a>
+              <div><span class="dept-tag">내과·이비인후과</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 새말로 18 백봉빌딩 5층 (구로역 인근)</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>평일 09:00~19:00 / 토 09:00~14:00 (일 휴진)</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-857-7582</span></div>
+            <div class="feature-box">감기·면역·피로 수액클리닉 운영, 1:1 진찰 후 맞춤 처방</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EA%B5%AC%EB%A1%9C%EC%9A%B0%EB%A6%AC%ED%8A%BC%ED%8A%BC%EC%9D%98%EC%9B%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EC%83%88%EB%A7%90%EB%A1%9C%2018" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ9yNRMQCffDUR9MAKMP6fk5k" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-857-7582">📞 전화</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-indigo">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">내과<br>수액클리닉</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EB%8D%94%EC%BC%80%EC%9D%B4%EB%82%B4%EA%B3%BC%EC%9D%98%EC%9B%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B0%80%EB%A7%88%EC%82%B0%EB%A1%9C%20232" target="_blank" rel="noopener">더케이내과의원 ↗</a>
+              <div><span class="dept-tag">내과</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 가마산로 232 스페스큐브 1층 (대림역·구로구청 인근)</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>월·화·수·금 09:00~18:00 / 목·토 09:00~13:00 (일 휴진)</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-6734-0511</span></div>
+            <div class="feature-box">내과 전문 진료 및 컨디션 맞춤 영양수액클리닉 운영</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EB%8D%94%EC%BC%80%EC%9D%B4%EB%82%B4%EA%B3%BC%EC%9D%98%EC%9B%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B0%80%EB%A7%88%EC%82%B0%EB%A1%9C%20232" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJl1P4LBSefDURZvW0YZbSjSk" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-6734-0511">📞 전화</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-teal">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">이비인후과<br>야간·주말</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EC%8B%A0%EB%8F%84%EB%A6%BC%ED%95%98%EB%82%98%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B5%AC%EB%A1%9C%EB%8F%99%208-17" target="_blank" rel="noopener">신도림하나이비인후과 ↗</a>
+              <div><span class="dept-tag">이비인후과</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 구로동 8-17 태영빌딩 501호 (신도림역 인근)</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>월·수·목·금 ~20:00 / 화 ~19:00 / 토 ~16:00 / 일 ~13:00</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-859-5011</span></div>
+            <div class="feature-box">평일 야간 및 주말 진료 운영, 코·목 감기 집중 진료</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EC%8B%A0%EB%8F%84%EB%A6%BC%ED%95%98%EB%82%98%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B5%AC%EB%A1%9C%EB%8F%99%208-17" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJTcGUqEKefDURSyBKLvuDDeM" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-859-5011">📞 전화</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-sky">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">내과<br>08:30 조기</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EB%A7%88%EC%9D%8C%EC%86%8D%EB%82%B4%EA%B3%BC%EC%9D%98%EC%9B%90%20%EA%B5%AC%EB%A1%9C%EC%A0%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B5%AC%EB%A1%9C%EB%8F%99%EB%A1%9C%20115" target="_blank" rel="noopener">마음속내과의원 구로점 ↗</a>
+              <div><span class="dept-tag">내과</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 구로동로 115 청보빌딩 6층</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>평일 08:30~18:00 / 토 08:30~14:00 (일 휴진)</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-859-5999</span></div>
+            <div class="feature-box">오전 8시 30분 조기 진료 시작, 감기 몸살 및 수액 처방</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EB%A7%88%EC%9D%8C%EC%86%8D%EB%82%B4%EA%B3%BC%EC%9D%98%EC%9B%90%20%EA%B5%AC%EB%A1%9C%EC%A0%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B5%AC%EB%A1%9C%EB%8F%99%EB%A1%9C%20115" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJWUkRBS2ffDURE434Q9On4j4" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-859-5999">📞 전화</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 개봉동·고척동 일대 -->
+    <section class="section" data-area="gaebong">
+      <h2 class="section-title">개봉동·고척동 일대</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-indigo">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">내과·호흡기<br>맞춤수액</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EC%98%A4%EC%BC%80%EC%9D%B4%EB%82%B4%EA%B3%BC%EC%9D%98%EC%9B%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B0%9C%EB%B4%89%EB%A1%9C%2066" target="_blank" rel="noopener">서울오케이내과의원 ↗</a>
+              <div><span class="dept-tag">내과·호흡기</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 개봉로 66 (개봉동)</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>평일 08:30~18:00 / 토 08:30~14:00 (일 휴진)</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-6956-7588</span></div>
+            <div class="feature-box">호흡기·이비인후과 영역 진료 및 맞춤 수액 클리닉 운영</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EC%98%A4%EC%BC%80%EC%9D%B4%EB%82%B4%EA%B3%BC%EC%9D%98%EC%9B%90%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B0%9C%EB%B4%89%EB%A1%9C%2066" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ4cYkWRKdfDURkNzg1Am1bhg" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-6956-7588">📞 전화</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-teal">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">이비인후과<br>수액치료</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EC%97%B0%EC%84%B8%EC%88%98%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B0%9C%EB%B4%89%EB%A1%9C%2049" target="_blank" rel="noopener">연세수이비인후과 ↗</a>
+              <div><span class="dept-tag">이비인후과</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 개봉로 49 5층</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>월·화·목·금 09:00~18:30 / 수·토 09:00~14:00 (일 휴진)</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-2613-0075</span></div>
+            <div class="feature-box">인후통, 편도염 등 호흡기 감기 증상 진료 및 수액 치료</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EC%97%B0%EC%84%B8%EC%88%98%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B0%9C%EB%B4%89%EB%A1%9C%2049" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJO5CYIAhiezURsF7zXaITvb0" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-2613-0075">📞 전화</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="thumb-badge thumb-blue">
+              <div class="thumb-icon">✚</div>
+              <div class="thumb-label">이비인후과<br>고척아이파크</div>
+            </div>
+            <div class="card-title-wrap">
+              <a class="hospital-name" href="https://map.naver.com/p/search/%EC%9C%84%EB%93%9C%EC%9C%A0%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B2%BD%EC%9D%B8%EB%A1%9C43%EA%B8%B8%2049" target="_blank" rel="noopener">위드유이비인후과 ↗</a>
+              <div><span class="dept-tag">이비인후과</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">위치</span><span>서울특별시 구로구 경인로43길 49 고척아이파크몰 B동 203호</span></div>
+            <div class="info-row"><span class="info-label">진료</span><span>평일 09:00~19:00 / 토 09:00~14:00 (일 휴진)</span></div>
+            <div class="info-row"><span class="info-label">전화</span><span>02-2611-6100</span></div>
+            <div class="feature-box">고척아이파크몰 내 위치로 접근성 및 주차 편의 우수</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-naver" href="https://map.naver.com/p/search/%EC%9C%84%EB%93%9C%EC%9C%A0%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%20%EC%84%9C%EC%9A%B8%20%EA%B5%AC%EB%A1%9C%EA%B5%AC%20%EA%B2%BD%EC%9D%B8%EB%A1%9C43%EA%B8%B8%2049" target="_blank" rel="noopener">N 네이버 지도</a>
+            <a class="btn btn-google" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJUYS2cgCdfDURuPSMiojaHlw" target="_blank" rel="noopener">G 구글 지도</a>
+            <a class="btn btn-call" href="tel:02-2611-6100">📞 전화</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="tip-box">
+      <div class="tip-title">💡 방문 전 체크 팁</div>
+      <div>전화 문의 시 <strong>"감기 몸살이 심한데 수액실 이용 및 해열·진통제 등 증상 완화 약물 혼합 처방이 가능한지"</strong> 먼저 확인하시면 헛걸음을 줄일 수 있습니다.</div>
+    </aside>
+  </div>
+
+  <script>
+    function filterArea(area, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.section').forEach(sec => {
+        if (area === 'all' || sec.dataset.area === area) {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
